@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>SVoyaK — Конструктор игр</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --bg:#080d18;
+    --panel:#111a2b;
+    --gold:#f3c969;
+    --text:#f4f6fb;
+    --muted:#8d9bb2;
+    --green:#42c98a;
+    --red:#ef6472;
+    --border:rgba(255,255,255,.09);
+}
+
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    min-height:100vh;
+    background:
+    radial-gradient(ellipse at 50% -20%,#1c3153 0%,transparent 55%),
+    var(--bg);
+    color:var(--text);
+    font-family:Manrope,sans-serif;
+}
+
+button,input,textarea,select{font-family:inherit}
+button{cursor:pointer}
+
+.app{
+    max-width:1500px;
+    margin:auto;
+    padding:25px;
+}
+
+.header{
+    position:relative;
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.logo{
+    font-size:48px;
+    font-weight:800;
+    letter-spacing:9px;
+}
+
+.logo span{color:var(--gold)}
+
+.subtitle{
+    color:var(--muted);
+    font-size:11px;
+    letter-spacing:2px;
+    margin-top:5px;
+}
+
+.header-buttons{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin-top:18px;
+    flex-wrap:wrap;
+}
+
+.btn{
+    border:1px solid var(--border);
+    color:var(--text);
+    background:rgba(255,255,255,.05);
+    padding:11px 17px;
+    border-radius:11px;
+    transition:.2s;
+}
+
+.btn:hover{
+    background:rgba(255,255,255,.12);
+    transform:translateY(-2px);
+}
+
+.btn-gold{
+    background:var(--gold);
+    color:#111827;
+    border:none;
+    font-weight:800;
+}
+
+.btn-gold:hover{background:#ffda83}
+
+/* SCORE */
+
+.score-panel{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+    flex-wrap:wrap;
+    background:linear-gradient(120deg,#172740,#111b2d);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:22px 25px;
+    margin-bottom:20px;
+}
+
+.score-label{
+    color:var(--muted);
+    font-size:11px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+}
+
+.score{
+    font-size:40px;
+    font-weight:800;
+    margin-top:3px;
+    transition:.2s;
+}
+
+.score small{
+    font-size:14px;
+    color:var(--muted);
+}
+
+.score-controls{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+.score-controls button{
+    background:rgba(255,255,255,.07);
+    border:1px solid var(--border);
+    color:white;
+    padding:9px 13px;
+    border-radius:9px;
+}
+
+.score-controls button:hover{
+    border-color:var(--gold);
+}
+
+.score-controls .plus{color:var(--green)}
+.score-controls .minus{color:var(--red)}
+
+.score-input{
+    width:85px;
+    padding:9px;
+    background:#080f1c;
+    color:white;
+    border:1px solid var(--border);
+    border-radius:9px;
+    text-align:center;
+}
+
+.progress-box{text-align:right}
+
+.progress-number{
+    font-size:22px;
+    font-weight:800;
+    color:var(--gold);
+}
+
+.progress-track{
+    width:180px;
+    height:6px;
+    background:rgba(255,255,255,.1);
+    border-radius:10px;
+    overflow:hidden;
+    margin-top:8px;
+}
+
+.progress-fill{
+    height:100%;
+    width:0;
+    background:var(--gold);
+    transition:.4s;
+}
+
+/* ROUNDS */
+
+.round-tabs{
+    display:flex;
+    gap:10px;
+    margin:25px 0 15px;
+    overflow-x:auto;
+    padding-bottom:7px;
+}
+
+.round-tab{
+    flex-shrink:0;
+    padding:12px 20px;
+    border-radius:11px;
+    border:1px solid var(--border);
+    color:var(--muted);
+    background:rgba(255,255,255,.04);
+    font-weight:700;
+}
+
+.round-tab.active{
+    background:var(--gold);
+    color:#101827;
+    border-color:var(--gold);
+}
+
+/* BOARD */
+
+.board-wrap{
+    overflow-x:auto;
+    padding-bottom:12px;
+}
+
+.board{
+    min-width:850px;
+    display:grid;
+    grid-template-columns:220px repeat(5,1fr);
+    gap:9px;
+}
+
+.points-heading{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:45px;
+    color:var(--gold);
+    font-weight:800;
+}
+
+.category{
+    background:linear-gradient(145deg,#192a43,#111c2f);
+    border:1px solid var(--border);
+    border-radius:13px;
+    min-height:76px;
+    padding:13px;
+    display:flex;
+    align-items:center;
+    font-size:15px;
+    font-weight:800;
+    line-height:1.4;
+}
+
+.cell{
+    min-height:76px;
+    border:1px solid rgba(243,201,105,.15);
+    background:linear-gradient(145deg,#192b45,#142137);
+    color:var(--gold);
+    border-radius:13px;
+    font-size:23px;
+    font-weight:800;
+    transition:.25s;
+    animation:appear .35s ease both;
+}
+
+.cell:not(:disabled):hover{
+    background:#294365;
+    border-color:var(--gold);
+    transform:translateY(-4px) scale(1.02);
+}
+
+.cell:disabled{
+    opacity:.25;
+    cursor:default;
+    background:#101827;
+}
+
+@keyframes appear{
+    from{opacity:0;transform:translateY(10px)}
+    to{opacity:1;transform:translateY(0)}
+}
+
+/* MODALS */
+
+.modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:20;
+    background:rgba(3,7,14,.88);
+    backdrop-filter:blur(13px);
+    align-items:center;
+    justify-content:center;
+    padding:15px;
+}
+
+.modal.active{
+    display:flex;
+    animation:fade .2s ease;
+}
+
+@keyframes fade{
+    from{opacity:0}
+    to{opacity:1}
+}
+
+.modal-card{
+    width:100%;
+    max-width:650px;
+    max-height:90vh;
+    overflow-y:auto;
+    background:linear-gradient(145deg,#1a2a43,#101a2b);
+    border:1px solid var(--border);
+    border-radius:23px;
+    padding:30px;
+    animation:popup .25s ease;
+}
+
+@keyframes popup{
+    from{opacity:0;transform:translateY(20px) scale(.97)}
+    to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+.modal-top{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+}
+
+.modal-category{
+    color:var(--gold);
+    font-weight:800;
+}
+
+.modal-points{color:var(--muted)}
+
+.question{
+    font-size:25px;
+    font-weight:700;
+    line-height:1.5;
+    margin:35px 0;
+    white-space:pre-line;
+}
+
+.answer{
+    display:none;
+    border-top:1px solid var(--border);
+    padding-top:20px;
+    margin-bottom:20px;
+    line-height:1.6;
+}
+
+.answer.visible{display:block}
+.answer strong{color:var(--gold)}
+
+.full-btn{
+    width:100%;
+    padding:15px;
+    border-radius:12px;
+    border:none;
+    font-weight:800;
+    margin-bottom:10px;
+}
+
+.show-answer{
+    background:rgba(243,201,105,.13);
+    color:var(--gold);
+    border:1px solid rgba(243,201,105,.3);
+}
+
+.result-buttons{
+    display:none;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+.result-buttons.visible{display:grid}
+
+.correct{background:var(--green);color:#061b12}
+.wrong{background:var(--red);color:#25080c}
+
+.skip{
+    background:transparent;
+    color:var(--muted);
+    border:1px solid var(--border);
+}
+
+.close-modal{
+    background:transparent;
+    color:var(--muted);
+}
+
+/* CONSTRUCTOR */
+
+.constructor-card{
+    width:100%;
+    max-width:850px;
+}
+
+.constructor-title{
+    font-size:25px;
+    font-weight:800;
+    margin-bottom:22px;
+}
+
+.editor-section{
+    background:rgba(255,255,255,.035);
+    border:1px solid var(--border);
+    padding:17px;
+    border-radius:14px;
+    margin-bottom:15px;
+}
+
+.editor-section h3{
+    margin:0 0 15px;
+    color:var(--gold);
+    font-size:15px;
+}
+
+.field{
+    width:100%;
+    padding:12px 14px;
+    border-radius:10px;
+    background:#080f1c;
+    border:1px solid var(--border);
+    color:white;
+    margin-bottom:10px;
+    outline:none;
+}
+
+.field:focus{border-color:var(--gold)}
+
+textarea.field{
+    min-height:80px;
+    resize:vertical;
+}
+
+.editor-category{
+    border:1px solid var(--border);
+    padding:14px;
+    border-radius:12px;
+    margin-bottom:12px;
+}
+
+.editor-category-top{
+    display:flex;
+    gap:8px;
+    margin-bottom:12px;
+}
+
+.editor-category-top input{flex:1}
+
+.editor-question{
+    background:rgba(0,0,0,.2);
+    padding:12px;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+.editor-question label{
+    display:block;
+    color:var(--muted);
+    font-size:11px;
+    margin:5px 0;
+}
+
+.delete-btn{
+    background:rgba(239,100,114,.12);
+    color:var(--red);
+    border:1px solid rgba(239,100,114,.2);
+    border-radius:9px;
+    padding:9px 12px;
+}
+
+.add-btn{
+    width:100%;
+    padding:13px;
+    background:rgba(243,201,105,.1);
+    border:1px dashed rgba(243,201,105,.4);
+    color:var(--gold);
+    border-radius:11px;
+    font-weight:800;
+    margin-top:8px;
+}
+
+/* END */
+
+.end-screen{
+    display:none;
+    text-align:center;
+    padding:60px 20px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:22px;
+}
+
+.end-screen.active{display:block}
+
+.end-score{
+    color:var(--gold);
+    font-size:50px;
+    font-weight:800;
+    margin:20px;
+}
+
+.footer{
+    text-align:center;
+    color:var(--muted);
+    font-size:11px;
+    margin-top:30px;
+}
+
+@media(max-width:650px){
+    .app{padding:16px 12px}
+    .logo{font-size:37px;letter-spacing:6px}
+    .score-panel{padding:17px}
+    .score{font-size:32px}
+    .progress-track{width:110px}
+    .question{font-size:21px}
+    .modal-card{padding:22px}
+    .constructor-title{font-size:21px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header class="header">
+    <div class="logo">SV<span>O</span>YAK</div>
+    <div class="subtitle">СОЗДАВАЙ СВОЮ ИГРУ</div>
+
+    <div class="header-buttons">
+        <button class="btn" onclick="openConstructor()">⚙ Конструктор</button>
+        <button class="btn" onclick="toggleFullscreen()">⛶ Экран</button>
+        <button class="btn" onclick="resetGame()">↻ Сброс</button>
+    </div>
+</header>
+
+<section class="score-panel">
+
+    <div>
+        <div class="score-label">ТЕКУЩИЙ СЧЁТ</div>
+        <div class="score" id="score">0 <small>баллов</small></div>
+    </div>
+
+    <div>
+        <div class="score-label">УПРАВЛЕНИЕ СЧЁТОМ</div>
+
+        <div class="score-controls">
+            <button class="minus" onclick="changeScore(-100)">−100</button>
+            <button class="minus" onclick="changeScore(-500)">−500</button>
+
+            <input class="score-input" type="number" id="scoreInput" value="100">
+
+            <button class="plus" onclick="changeCustomScore(1)">+ Баллы</button>
+            <button class="minus" onclick="changeCustomScore(-1)">− Баллы</button>
+        </div>
+    </div>
+
+    <div class="progress-box">
+        <div class="score-label">Прогресс</div>
+        <div class="progress-number" id="progress">0 / 30</div>
+        <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+    </div>
+
+</section>
+
+<div class="round-tabs" id="roundTabs"></div>
+
+<main id="gameArea">
+    <div class="board-wrap">
+        <div class="board" id="board"></div>
+    </div>
+</main>
+
+<section class="end-screen" id="endScreen">
+    <h2>Игра окончена!</h2>
+    <p>Все вопросы пройдены.</p>
+    <div class="end-score" id="finalScore">0</div>
+    <p id="finalMessage"></p>
+    <button class="btn btn-gold" onclick="resetGame()">Сыграть заново</button>
+</section>
+
+<div class="footer">SVoyaK · GAME EDITION</div>
+
+</div>
+
+<!-- QUESTION MODAL -->
+
+<div class="modal" id="modal">
+<div class="modal-card">
+
+    <div class="modal-top">
+        <div class="modal-category" id="modalCategory"></div>
+        <div class="modal-points" id="modalPoints"></div>
+    </div>
+
+    <div class="question" id="question"></div>
+
+    <div class="answer" id="answer">
+        <strong>Правильный ответ:</strong>
+        <div id="answerText"></div>
+    </div>
+
+    <button class="full-btn show-answer" id="showAnswer" onclick="revealAnswer()">
+        Показать ответ
+    </button>
+
+    <div class="result-buttons" id="resultButtons">
+        <button class="full-btn correct" onclick="finishQuestion('correct')">
+            ✓ Правильно
+        </button>
+        <button class="full-btn wrong" onclick="finishQuestion('wrong')">
+            ✕ Ошибка
+        </button>
+    </div>
+
+    <button class="full-btn skip" onclick="finishQuestion('skip')">
+        Пропустить без баллов
+    </button>
+
+    <button class="full-btn close-modal" onclick="closeModal()">
+        Закрыть вопрос
+    </button>
+
+</div>
+</div>
+
+<!-- CONSTRUCTOR MODAL -->
+
+<div class="modal" id="constructorModal">
+<div class="modal-card constructor-card">
+
+    <div class="constructor-title">⚙ Конструктор игры</div>
+
+    <div class="editor-section">
+        <h3>Название игры</h3>
+        <input class="field" id="gameTitle" placeholder="Например: Насколько хорошо ты меня знаешь?">
+    </div>
+
+    <div class="editor-section">
+        <h3>Баллы за вопросы</h3>
+        <div id="pointsEditor"></div>
+        <p style="color:var(--muted);font-size:12px">
+            Укажи стоимость пяти вопросов в каждой категории.
+        </p>
+    </div>
+
+    <div class="editor-section">
+        <h3>Категории и вопросы</h3>
+        <div id="categoriesEditor"></div>
+
+        <button class="add-btn" onclick="addCategory()">
+            + Добавить категорию
+        </button>
+    </div>
+
+    <button class="full-btn btn-gold" onclick="saveConstructor()">
+        СОХРАНИТЬ ИЗМЕНЕНИЯ
+    </button>
+
+    <button class="full-btn skip" onclick="closeConstructor()">
+        Закрыть
+    </button>
+
+</div>
+</div>
+
+<script>
+
+const STORAGE_KEY = "svoyak_builder_v2";
+
+let points = [100,200,300,400,500];
+
+let rounds = [{
+    name:"Раунд 1",
+    categories:[
+        {
+            name:"Новая волна",
+            items:[
+                {
+                    question:"Исполнитель поёт о своих отношениях с девушками и о том, что если они не в свэге, то ему они не нужны, ведь он считает себя богом.",
+                    answer:"Yasmi — «Мовалола»."
+                },
+                {
+                    question:"Настолько сильная любовь, что он готов заново прожить всё с самого начала, повторить каждый момент и добиваться её, несмотря ни на что.",
+                    answer:"Pepel Nahudi — «Заново завоевать»."
+                },
+                {
+                    question:"Друзья размышляют о смысле жизни, считают деньги на столе и понимают, что на самом деле несчастны.",
+                    answer:"Flesh, Lizer — «False Mirror»."
+                },
+                {
+                    question:"Компания друзей гуляет по Челябинску, курит и ходит в клубы. В плеере у них Канье Уэст.",
+                    answer:"Триагрутрика — «Биг Сити Лайф»."
+                },
+                {
+                    question:"Романтическая песня о девушке с карими глазами и нежными губами.",
+                    answer:"Эльбрус Джанмирзоев — «Глаза твои карие»."
+                }
+            ]
+        },
+        {
+            name:"Под попкорн",
+            items:[
+                {question:"🧒🏻👧🏻🕵️‍♂️🕶️",answer:"«Дети шпионов»."},
+                {question:"🕷️🕸️🧑🏻‍💻🦸‍♂️",answer:"«Человек-паук»."},
+                {question:"😇😈⛪🔍📜",answer:"«Ангелы и демоны»."},
+                {question:"🥊💪🏆🔥",answer:"«Никогда не сдавайся»."},
+                {question:"👑🐉⚔️❄️🏰",answer:"«Игра престолов»."}
+            ]
+        },
+        {
+            name:"Биография",
+            items:[
+                {question:"Какая дата моего рождения?",answer:"09.05.2003."},
+                {question:"Где находится моя деревня?",answer:"Сотниково, Липецкая область."},
+                {question:"В какой школе я учился?",answer:"683/236."},
+                {question:"В каких войсках я служил?",answer:"Связист, гранатомётчик. ОПТАДН."},
+                {question:"Сколько стран я посетил?",answer:"8–10 стран."}
+            ]
+        },
+        {
+            name:"Страх колена",
+            items:[
+                {question:"Каким видом спорта я занимался больше всего?",answer:"Каратэ."},
+                {question:"Были ли у меня операции на коленях?",answer:"Нет."},
+                {question:"Сколько у меня было переломов?",answer:"Больше 10."},
+                {question:"Каким видом спорта я никогда не занимался?",answer:"На усмотрение ведущего."},
+                {question:"Во сколько лет я пошёл на каратэ?",answer:"В 4 года."}
+            ]
+        },
+        {
+            name:"Любовные истории",
+            items:[
+                {question:"Кого я люблю?",answer:"Катю. ❤️"},
+                {question:"Сколько у меня было отношений, не считая тебя?",answer:"2."},
+                {question:"Какого числа мы начали встречаться?",answer:"16.08.2026."},
+                {question:"Что для меня самое важное в отношениях, помимо любви?",answer:"Обожание и флирт."},
+                {question:"Какой мой самый большой страх в отношениях?",answer:"Быть непонятым и неуслышанным."}
+            ]
+        },
+        {
+            name:"Звёздные истории",
+            items:[
+                {question:"Какой неожиданный навык я мог бы продемонстрировать на шоу талантов?",answer:"На усмотрение ведущего."},
+                {question:"Какую странную покупку я мог бы совершить с неограниченным бюджетом?",answer:"На усмотрение ведущего."},
+                {question:"Какую профессию я бы выбрал под чужой личностью?",answer:"На усмотрение ведущего."},
+                {question:"Какое событие из моей жизни большинство людей никогда бы не угадали?",answer:"На усмотрение ведущего."},
+                {question:"Какую мечту я практически никому не рассказывал?",answer:"На усмотрение ведущего."}
+            ]
+        }
+    ]
+}];
+
+let currentRound = 0;
+let score = 0;
+let used = [];
+let current = null;
+let gameTitle = "Насколько хорошо ты меня знаешь?";
+
+function saveGame(){
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({
+        rounds,points,score,used,currentRound,gameTitle
+    }));
+}
+
+function loadGame(){
+    try{
+        const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));
+
+        if(!saved || !Array.isArray(saved.rounds))return;
+
+        if(saved.rounds.length){
+            rounds=saved.rounds;
+        }
+
+        if(Array.isArray(saved.points) && saved.points.length===5){
+            points=saved.points;
+        }
+
+        score=Number(saved.score)||0;
+        currentRound=Math.max(0,Math.min(
+            Number(saved.currentRound)||0,rounds.length-1
+        ));
+        gameTitle=saved.gameTitle||gameTitle;
+
+        if(Array.isArray(saved.used)){
+            used=saved.used.filter(id=>{
+                const [r,c,q]=String(id).split("-").map(Number);
+                return rounds[r]?.categories[c]?.items[q];
+            });
+        }
+
+    }catch(e){
+        console.warn("Не удалось загрузить сохранение",e);
+    }
+}
+
+function questionId(r,c,q){
+    return `${r}-${c}-${q}`;
+}
+
+function getTotal(){
+    return rounds.reduce((sum,r)=>
+        sum+r.categories.reduce((s,c)=>s+c.items.length,0),0
+    );
+}
+
+function getRoundTotal(r){
+    return r.categories.reduce((sum,c)=>sum+c.items.length,0);
+}
+
+function renderTabs(){
+    const tabs=document.getElementById("roundTabs");
+    tabs.innerHTML="";
+
+    rounds.forEach((round,index)=>{
+        const btn=document.createElement("button");
+        btn.className="round-tab"+(currentRound===index?" active":"");
+        btn.textContent=round.name;
+        btn.onclick=()=>{
+            currentRound=index;
+            saveGame();
+            renderBoard();
+        };
+        tabs.appendChild(btn);
+    });
+}
+
+function renderBoard(){
+    const board=document.getElementById("board");
+    board.innerHTML="";
+
+    const corner=document.createElement("div");
+    corner.className="points-heading";
+    corner.textContent="КАТЕГОРИИ";
+    board.appendChild(corner);
+
+    points.forEach(value=>{
+        const h=document.createElement("div");
+        h.className="points-heading";
+        h.textContent=value;
+        board.appendChild(h);
+    });
+
+    const round=rounds[currentRound];
+
+    if(!round)return;
+
+    round.categories.forEach((category,c)=>{
+        const title=document.createElement("div");
+        title.className="category";
+        title.textContent=category.name;
+        board.appendChild(title);
+
+        for(let q=0;q<5;q++){
+            const item=category.items[q];
+            const btn=document.createElement("button");
+
+            btn.className="cell";
+
+            if(!item){
+                btn.textContent="—";
+                btn.disabled=true;
+            }else{
+                const id=questionId(currentRound,c,q);
+                btn.textContent=points[q];
+                btn.disabled=used.includes(id);
+
+                btn.onclick=()=>openQuestion(currentRound,c,q);
+            }
+
+            board.appendChild(btn);
+        }
+    });
+
+    renderTabs();
+    updateStats();
+}
+
+function updateStats(){
+    const total=getTotal();
+
+    document.getElementById("score").innerHTML=
+        `${score} <small>баллов</small>`;
+
+    document.getElementById("progress").textContent=
+        `${used.length} / ${total}`;
+
+    document.getElementById("progressFill").style.width=
+        total?`${used.length/total*100}%`:"0%";
+
+    const finished=total>0 && used.length>=total;
+
+    document.getElementById("gameArea").style.display=
+        finished?"none":"block";
+
+    document.getElementById("endScreen").classList.toggle(
+        "active",finished
+    );
+
+    if(finished){
+        document.getElementById("finalScore").textContent=
+            `${score} баллов`;
+
+        document.getElementById("finalMessage").textContent=
+            "Спасибо за игру!";
+    }
+}
+
+function changeScore(value){
+    score+=value;
+    saveGame();
+    updateStats();
+}
+
+function changeCustomScore(direction){
+    const value=Math.abs(
+        Number(document.getElementById("scoreInput").value)
+    );
+
+    if(!Number.isFinite(value)||value===0){
+        alert("Введи корректное количество баллов.");
+        return;
+    }
+
+    changeScore(value*direction);
+}
+
+function openQuestion(r,c,q){
+    const item=rounds[r].categories[c].items[q];
+    const id=questionId(r,c,q);
+
+    if(!item||used.includes(id))return;
+
+    current={id,points:points[q]};
+
+    document.getElementById("modalCategory").textContent=
+        rounds[r].categories[c].name;
+
+    document.getElementById("modalPoints").textContent=
+        points[q]+" БАЛЛОВ";
+
+    document.getElementById("question").textContent=item.question;
+    document.getElementById("answerText").textContent=item.answer;
+
+    document.getElementById("answer").classList.remove("visible");
+    document.getElementById("resultButtons").classList.remove("visible");
+
+    document.getElementById("showAnswer").style.display="block";
+
+    document.getElementById("modal").classList.add("active");
+}
+
+function revealAnswer(){
+    document.getElementById("answer").classList.add("visible");
+    document.getElementById("resultButtons").classList.add("visible");
+    document.getElementById("showAnswer").style.display="none";
+}
+
+function finishQuestion(result){
+    if(!current)return;
+
+    if(result==="correct")score+=current.points;
+    if(result==="wrong")score-=current.points;
+
+    used.push(current.id);
+
+    current=null;
+
+    closeModal();
+    saveGame();
+    renderBoard();
+}
+
+function closeModal(){
+    document.getElementById("modal").classList.remove("active");
+    current=null;
+}
+
+function resetGame(){
+    if(!confirm("Начать игру заново? Счёт и прогресс будут обнулены."))return;
+
+    score=0;
+    used=[];
+    current=null;
+    currentRound=0;
+
+    saveGame();
+
+    document.getElementById("gameArea").style.display="block";
+    document.getElementById("endScreen").classList.remove("active");
+
+    closeModal();
+    renderBoard();
+}
+
+function toggleFullscreen(){
+    if(!document.fullscreenElement){
+        document.documentElement.requestFullscreen?.();
+    }else{
+        document.exitFullscreen?.();
+    }
+}
+
+/* CONSTRUCTOR */
+
+function openConstructor(){
+    document.getElementById("gameTitle").value=gameTitle;
+
+    renderEditor();
+
+    document.getElementById("constructorModal").classList.add("active");
+}
+
+function closeConstructor(){
+    document.getElementById("constructorModal").classList.remove("active");
+}
+
+function renderEditor(){
+    const editor=document.getElementById("categoriesEditor");
+    const pointEditor=document.getElementById("pointsEditor");
+
+    editor.innerHTML="";
+    pointEditor.innerHTML="";
+
+    points.forEach((value,index)=>{
+        const input=document.createElement("input");
+
+        input.className="field";
+        input.type="number";
+        input.value=value;
+        input.placeholder=`Вопрос ${index+1}`;
+
+        input.onchange=()=>{
+            points[index]=Math.max(0,Number(input.value)||0);
+        };
+
+        pointEditor.appendChild(input);
+    });
+
+    rounds.forEach((round,r)=>{
+
+        const roundBox=document.createElement("div");
+        roundBox.className="editor-section";
+
+        const roundHeader=document.createElement("h3");
+        roundHeader.textContent=round.name;
+
+        roundBox.appendChild(roundHeader);
+
+        const roundName=document.createElement("input");
+        roundName.className="field";
+        roundName.value=round.name;
+        roundName.placeholder="Название раунда";
+
+        roundName.oninput=()=>{
+            round.name=roundName.value;
+            renderTabs();
+        };
+
+        roundBox.appendChild(roundName);
+
+        round.categories.forEach((category,c)=>{
+
+            const box=document.createElement("div");
+            box.className="editor-category";
+
+            const top=document.createElement("div");
+            top.className="editor-category-top";
+
+            const name=document.createElement("input");
+            name.className="field";
+            name.value=category.name;
+            name.placeholder="Название категории";
+
+            name.oninput=()=>{
+                category.name=name.value;
+            };
+
+            const remove=document.createElement("button");
+            remove.className="delete-btn";
+            remove.textContent="Удалить";
+
+            remove.onclick=()=>{
+                if(!confirm("Удалить категорию?"))return;
+
+                rounds[r].categories.splice(c,1);
+                saveConstructorData();
+                renderEditor();
+            };
+
+            top.append(name,remove);
+            box.appendChild(top);
+
+            category.items.forEach((item,q)=>{
+
+                const questionBox=document.createElement("div");
+                questionBox.className="editor-question";
+
+                const label1=document.createElement("label");
+                label1.textContent=`Вопрос ${q+1}`;
+
+                const question=document.createElement("textarea");
+                question.className="field";
+                question.value=item.question;
+                question.placeholder="Текст вопроса";
+
+                question.oninput=()=>{
+                    item.question=question.value;
+                };
+
+                const label2=document.createElement("label");
+                label2.textContent="Правильный ответ";
+
+                const answer=document.createElement("textarea");
+                answer.className="field";
+                answer.value=item.answer;
+                answer.placeholder="Правильный ответ";
+
+                answer.oninput=()=>{
+                    item.answer=answer.value;
+                };
+
+                const deleteQuestion=document.createElement("button");
+                deleteQuestion.className="delete-btn";
+                deleteQuestion.textContent="Удалить вопрос";
+
+                deleteQuestion.onclick=()=>{
+                    if(!confirm("Удалить вопрос?"))return;
+
+                    item.question="";
+                    item.answer="";
+                    renderEditor();
+                };
+
+                questionBox.append(
+                    label1,question,label2,answer,deleteQuestion
+                );
+
+                box.appendChild(questionBox);
+            });
+
+            const addQuestion=document.createElement("button");
+            addQuestion.className="add-btn";
+            addQuestion.textContent="+ Добавить вопрос";
+
+            addQuestion.onclick=()=>{
+                if(category.items.length>=5){
+                    alert("В одной категории максимум 5 вопросов.");
+                    return;
+                }
+
+                category.items.push({
+                    question:"Новый вопрос",
+                    answer:"Правильный ответ"
+                });
+
+                renderEditor();
+            };
+
+            box.appendChild(addQuestion);
+            roundBox.appendChild(box);
+        });
+
+        const addCat=document.createElement("button");
+        addCat.className="add-btn";
+        addCat.textContent="+ Добавить категорию";
+
+        addCat.onclick=()=>{
+            if(round.categories.length>=5){
+                alert("В одном раунде максимум 5 категорий.");
+                return;
+            }
+
+            round.categories.push({
+                name:"Новая категория",
+                items:Array.from({length:5},()=>({
+                    question:"Новый вопрос",
+                    answer:"Правильный ответ"
+                }))
+            });
+
+            renderEditor();
+        };
+
+        roundBox.appendChild(addCat);
+
+        editor.appendChild(roundBox);
+    });
+
+    const addRound=document.createElement("button");
+    addRound.className="add-btn";
+    addRound.textContent="+ Создать новый раунд";
+
+    addRound.onclick=()=>{
+        rounds.push({
+            name:"Раунд "+(rounds.length+1),
+            categories:[]
+        });
+
+        currentRound=rounds.length-1;
+        renderEditor();
+        renderTabs();
+    };
+
+    editor.appendChild(addRound);
+}
+
+function addCategory(){
+    if(!rounds[currentRound])return;
+
+    if(rounds[currentRound].categories.length>=5){
+        alert("В одном раунде максимум 5 категорий.");
+        return;
+    }
+
+    rounds[currentRound].categories.push({
+        name:"Новая категория",
+        items:Array.from({length:5},()=>({
+            question:"Новый вопрос",
+            answer:"Правильный ответ"
+        }))
+    });
+
+    renderEditor();
+}
+
+function saveConstructorData(){
+    saveGame();
+    renderBoard();
+}
+
+function saveConstructor(){
+    gameTitle=document.getElementById("gameTitle").value.trim()
+        ||"SVoyaK";
+
+    points=Array.from(
+        document.querySelectorAll("#pointsEditor input"),
+        input=>Math.max(0,Number(input.value)||0)
+    );
+
+    // Удалённые вопросы и категории больше не участвуют в игре.
+    used=used.filter(id=>{
+        const [r,c,q]=id.split("-").map(Number);
+        return Boolean(rounds[r]?.categories[c]?.items[q]);
+    });
+
+    saveGame();
+    renderBoard();
+    closeConstructor();
+
+    alert("Изменения сохранены!");
+}
+
+/* START */
+
+loadGame();
+renderBoard();
+
+</script>
+
+</body>
+</html>
